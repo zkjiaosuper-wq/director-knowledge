@@ -3,10 +3,11 @@
   "platform_revision": "c9914d48d2ca549c32157a6faabfb8784684fb3a",
   "files": {
     "README.md": "a645444a04c8c1d63c5dbc9e01a909f52d160d0054be036fb742894c1e115078",
-    "browser-shot/SKILL.md": "3d13d04c001a0a7552175689d4350bbbf42d3bbdd05029ba1269f525039d3858",
-    "browser-shot/lessons.json": "41b56fb3a8f9abbda960607793e83d38e31540e489cb145896741dd8ab701389",
+    "browser-shot/SKILL.md": "2ab341fee57a2eb63db82a41d2881d6479a0ec1a38f9db452e836eb6b1514f5e",
+    "browser-shot/lessons.json": "135e3eba5061207d487a1f63df99a894e3aa8782a4a4cdb1658325b54764de81",
     "browser-shot/references/performance.md": "c98510d0f683a1c9482f2065fa5e9ef306dff304e971e3addbface328402c6f7",
     "browser-shot/references/preview.md": "54c32962e02899c1d69decb50a3eb8a0358536618c3cd2a2b47023e2cdf0e9a6",
+    "browser-shot/references/production-11.md": "7337c2c381f342e1ad5126dceb6dcca1c45181e552e0ce5dc26bfcd9df9961ea",
     "browser-shot/scripts/check_seek.py": "01b01d4e4ddbd5ef12c61a055be35c13e8e6061420890f286c4f14e140c945ad",
     "browser-shot/scripts/frame-probe.js": "050faec33e5f176d236f5d3489c2e77c1eff6d762fc69e4c4d2c5d2159eed6a2",
     "browser-shot/scripts/learn.py": "e4634ed28432a8e5e95fabbee82de796182bc95b7a0116bd8134099cfebc0c0c",
@@ -184,6 +185,13 @@
       "scope": "video",
       "placement": "reference",
       "file": "film-assembly/references/production-8.md"
+    },
+    {
+      "id": 11,
+      "skill": "browser-shot",
+      "scope": "video",
+      "placement": "reference",
+      "file": "browser-shot/references/production-11.md"
     }
   ],
   "listedOnly": [
