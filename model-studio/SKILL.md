@@ -36,7 +36,7 @@ node scripts/views.mjs model.glb review-v1
 
 导演工作室内用 `node ../director/scripts/director.cjs lessons --skill model-studio` 查已验证的交付经验。
 
-有 lessons.json 时先执行 `python3 scripts/learn.py list`，只参考适用的 verified 记录。用 `add "条件" "改法"` 登记，复测后 `verify 编号 "证据"`，失效用 `retire 编号 "原因"`。避免写入私人素材、路径或账号信息。
+本包的 `pending.json` 只列待验证想法。根据适用条件选择复测，不能据此改变默认做法。已验证的通用方法看 `SKILL.md` 和 `references/`，验证依据和撤回记录在「版本管理 → 经验来源」。独立试验可用 `python3 scripts/learn.py list` 读取已验证记录。用 `add "条件" "改法"` 登记，复测后 `verify 编号 "证据"`，失效用 `retire 编号 "原因"`。避免写入私人素材、路径或账号信息。
 
 <!-- director-studio:verified 2b0b356f6b2ef970965b70ffbee6243c5b83f28c4b384dbe29826651f59a6b81 -->
 ## 交付验证过的做法

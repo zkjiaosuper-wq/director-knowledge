@@ -39,16 +39,16 @@ function read(file,limit=1024*1024){
   check(s.isFile()&&s.nlink===1&&s.size<=limit&&fs.realpathSync(file)===file,'请核对常规文件 '+path.basename(file));
   return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(fs.readFileSync(file));
 }
-function replace(file,next,prev){
+function replace(file,next,prev,limit,permissions){
   directory(path.dirname(file));
   const temp=path.join(path.dirname(file),'.studio-'+randomUUID()+'.tmp');
   try{
     if(next!==null){
-      const mode=stat(file)?.mode&0o777||0o600;
+      const mode=permissions||(stat(file)?.mode&0o777)||0o600;
       const fd=fs.openSync(temp,'wx',0o600);
       try{fs.writeFileSync(fd,next);fs.fchmodSync(fd,mode);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
     }
-    check(read(file)===prev,'写入前文件发生变化，已停止');
+    check(read(file,limit)===prev,'写入前文件发生变化，已停止');
     if(next===null)fs.unlinkSync(file);
     else if(prev===null)fs.linkSync(temp,file);
     else fs.renameSync(temp,file);
@@ -78,7 +78,7 @@ function submit(root,project,owner,review){
   }
   // An otherwise empty delivery also gives an interrupted push a chance to
   // finish. Such a receipt doesn't authorize any new file.
-  if(!proofs.length&&!versioned())return false;
+  if(!proofs.length&&!versioned()&&!saved.rows.some(r=>r.state==='pending'))return false;
   const dir=path.join(root,receiptDir);
   directory(dir,true);
   const file=path.join(dir,k+'.json');
@@ -155,6 +155,31 @@ function plan(state,wanted){
   // Create references before linking, and remove links before retiring files.
   return changes.sort((a,b)=>(a.next===null?2:a.main?1:0)-(b.next===null?2:b.main?1:0));
 }
+// Private pending views are separate from the verified file registry. Each
+// write shares the target skill's lock with its portable learn.py editor.
+function refreshPending(){
+  const db=learning.read(board),failed=[],limit=16*1024*1024;
+  for(const skill of learning.skills){
+    const dir=path.join(skills,skill);
+    if(!stat(path.join(dir,'SKILL.md')))continue;
+    try{
+      directory(dir);
+      const file=path.join(dir,'pending.json'),lock=path.join(dir,'.learning.lock');
+      const serialize=()=>JSON.stringify(learning.pending(db,skill),null,2)+'\n';
+      if(read(file,limit)===serialize())continue;
+      fs.mkdirSync(lock,{mode:0o700});
+      try{
+        const prior=read(file,limit),next=serialize();
+        if(prior!==next){
+          check(Buffer.byteLength(next)<=limit,'待验证文件过大');
+          if(prior!==null)check(Array.isArray(JSON.parse(prior)),'待验证文件异常');
+          replace(file,next,prior,limit,0o600);
+        }
+      }finally{fs.rmdirSync(lock)}
+    }catch{failed.push(skill)}
+  }
+  return failed;
+}
 function apply(root,mode='sync',retirement=null){
   check(process.env.DIRECTOR_SKILL_WRITEBACK!=='supervised','由派工程序核验写入，导演会话无需调用维护命令');
   check(canonical(board),'仅支持本工作室的正式技能目录');
@@ -230,6 +255,10 @@ function apply(root,mode='sync',retirement=null){
   if(mode==='check')return sync();
   const result=withLock(path.join(folder,'apply.lock'),()=>{
     const done=sync();
+    if(mode==='sync'){
+      const failed=refreshPending();
+      if(failed.length)done.pending_errors=failed;
+    }
     if(mode==='sync'&&versioned()){
       try{done.knowledge=versions().record()}catch{done.knowledge={state:'blocked'}}
     }

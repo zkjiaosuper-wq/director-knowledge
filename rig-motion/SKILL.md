@@ -86,7 +86,7 @@ node scripts/rig.cjs hero-moves.glb
 
 回读模型并在目标引擎试播，记下源模型与版本、动作名、循环和根位移方式、关键帧证据、局限与授权范围。有导演台时可在资产看板添加输出 GLB，展开「显示骨架」，试配并另存组合。没有引擎时明确区分已完成的结构检查与待做的视觉验收。
 
-如有 lessons.json，先用 `python3 scripts/learn.py list` 读取相关 verified 记录。可用 `add "条件" "改法"` 记经验，复测后 `verify 编号 "证据"`，失效用 `retire 编号 "原因"`。禁止写入私有路径、凭据和模型内容。
+本包的 `pending.json` 只列待验证想法。根据适用条件选择复测，不能据此改变默认做法。已验证的通用方法看 `SKILL.md` 和 `references/`，验证依据和撤回记录在「版本管理 → 经验来源」。独立试验可用 `python3 scripts/learn.py list` 读取已验证记录。可用 `add "条件" "改法"` 记经验，复测后 `verify 编号 "证据"`，失效用 `retire 编号 "原因"`。禁止写入私有路径、凭据和模型内容。
 
 <!-- director-studio:verified 3efdf04196fb070960af9fde03bb11277051ca093296a9d504dcaf9b4ad043bd -->
 ## 交付验证过的做法

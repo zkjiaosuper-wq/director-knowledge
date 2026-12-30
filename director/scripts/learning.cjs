@@ -153,6 +153,35 @@ function key(project,owner){
   return hash(JSON.stringify([project.id,owner===project?null:owner.id,owner.delivery_sha256,owner.snapshot?.sha256||'']));
 }
 function entry(row){return {id:row.id,state:row.state,...clean(row)}}
+// Local trials have their own ids. They cannot authorize production writeback.
+function trials(skill,{hosted=false}={}){
+  check(skills.has(skill),'请选择内置技能');
+  const dir=path.resolve(__dirname,'../..',skill);
+  const history=path.join(dir,'trials.local.json'),legacy=path.join(dir,'lessons.json');
+  check(!(stat(history)&&stat(legacy)),'请核对独立试验记录来源');
+  const source=stat(history)?history:legacy,st=stat(source);
+  if(!st)return [];
+  check(st.isFile()&&st.nlink===1&&st.size<=maxStore&&fs.realpathSync(source)===source,'独立试验记录异常');
+  const rows=JSON.parse(fs.readFileSync(source,'utf8')),seen=new Set();
+  check(Array.isArray(rows),'请核对独立试验记录');
+  return rows.map(r=>{
+    check(r&&Number.isSafeInteger(r.id)&&r.id>0&&!seen.has(r.id)&&states.includes(r.state)&&
+      typeof r.when==='string'&&typeof r.change==='string','请核对独立试验编号和内容');
+    seen.add(r.id);
+    const item={id:r.id,state:r.state,skill,scope:'all',standalone:true};
+    for(const k of ['when','change','source','check','before','after','evidence','retired_reason']){
+      if(typeof r[k]!=='string')continue;
+      // Legacy trials predate the studio's plain-text checks. Preserve
+      // private originals on disk without serving paths or credentials.
+      item[k]=hosted&&(unsafe.test(r[k])||r[k].length>1000)?'原字段仅保存在本机':r[k];
+    }
+    return item;
+  });
+}
+function pending(db,skill){
+  const rows=db.lessons.filter(r=>r.skill===skill&&r.state==='pending').map(entry);
+  return rows.concat(trials(skill).filter(r=>r.state==='pending'));
+}
 function delivery(db,project,owner){
   const k=key(project,owner),report=k&&db.deliveries[k];
   if(!report)return;
@@ -252,4 +281,4 @@ function attach(db,project,row){
     if(report)row.reflection=report;
   }
 }
-module.exports={input,prepare,record,context,list,read,attach,entry,key,proof,usable,observed,keyOf,skills:[...skills]};
+module.exports={input,prepare,record,context,list,read,attach,entry,trials,pending,key,proof,usable,observed,keyOf,skills:[...skills]};

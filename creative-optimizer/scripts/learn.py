@@ -1,4 +1,4 @@
-"""Keep a trial in the receiving skill's normal lessons.json. Never execute its code."""
+"""Store standalone trial history privately and refresh only pending proposals."""
 import argparse
 import json
 import os
@@ -35,6 +35,8 @@ args = parser.parse_args()
 home = Path(__file__).resolve().parents[1]
 target = home
 if args.target is not None:
+    if home.name != 'creative-optimizer':
+        parser.error('仅创作优化技能可指定同级目标')
     if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,79}', args.target):
         parser.error('请指定同级技能名称')
     target = home.parent / args.target
@@ -43,22 +45,36 @@ if args.target is not None:
         parser.error('未找到可用的同级技能目录')
     if args.action == 'add':
         parser.error('向目标技能提出改法请用 propose')
-path = target / 'lessons.json'
+history = target / 'trials.local.json'
+legacy = target / 'lessons.json'
+pending = target / 'pending.json'
 
 
-def load():
+def read_rows(path):
     if path.is_symlink():
         parser.error('不读写软链接经验文件')
     if not path.exists():
         return []
+    if not path.is_file() or path.stat().st_nlink != 1 or path.stat().st_size > 16*1024*1024:
+        parser.error('经验文件异常，原文件保留')
     try:
         rows = json.loads(path.read_text(encoding='utf-8'))
     except (ValueError, OSError):
         parser.error('无法读取经验记录，原文件保留')
-    if (not isinstance(rows, list)
-            or not all(isinstance(r, dict) and type(r.get('id')) is int and r['id'] > 0 for r in rows)
-            or len({r['id'] for r in rows}) != len(rows)):
-        parser.error('经验记录格式或编号异常，原文件保留')
+    if not isinstance(rows, list) or not all(
+            isinstance(r, dict) and type(r.get('id')) is int and r['id'] > 0
+            and r.get('state') in ('pending','verified','retired')
+            and isinstance(r.get('when'), str) and isinstance(r.get('change'), str) for r in rows):
+        parser.error('经验记录格式异常，原文件保留')
+    return rows
+
+
+def load():
+    if history.is_symlink() or legacy.is_symlink() or (legacy.exists() and history.exists()):
+        parser.error('请核对经验文件来源，原文件保留')
+    rows = read_rows(legacy if legacy.exists() else history)
+    if len({r['id'] for r in rows}) != len(rows):
+        parser.error('记录编号重复，原文件保留')
     return rows
 
 
@@ -95,8 +111,24 @@ def update(rows):
     return row, True
 
 
+def save(path, rows):
+    body = json.dumps(rows, ensure_ascii=False, indent=2, allow_nan=False) + '\n'
+    if len(body.encode('utf8')) > 16*1024*1024:
+        parser.error('记录过大，请先核对后台记录')
+    if path.exists() and path.read_text(encoding='utf8') == body:
+        return
+    with tempfile.NamedTemporaryFile(mode='w', dir=target, prefix='.trial-', suffix='.tmp',
+                                     encoding='utf-8', delete=False) as f:
+        f.write(body)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.replace(f.name, path)
+    finally:
+        Path(f.name).unlink(missing_ok=True)
+
+
 def write():
-    # Same short, non-waiting lock as the individual skills. No testing under lock.
     lock = target / '.learning.lock'
     try:
         lock.mkdir()
@@ -104,12 +136,21 @@ def write():
         parser.error('目标技能正在更新，请检查 .learning.lock 后再试')
     try:
         rows = load()
+        # The production writer owns delivery ids. Do not import its notes as
+        # standalone trials or remove a delivery with a matching numeric id.
+        projected = read_rows(pending)
+        incoming = [r for r in projected if r['state'] == 'pending' and not r.get('standalone')
+                    and r.get('skill') == target.name]
         row, changed = update(rows)
+        if legacy.exists():
+            os.replace(legacy, history)
+            history.chmod(0o600)
         if changed:
-            with tempfile.NamedTemporaryFile(mode='w', dir=target, encoding='utf-8', delete=False) as f:
-                json.dump(rows, f, ensure_ascii=False, indent=2)
-                f.write('\n')
-            os.replace(f.name, path)
+            save(history, rows)
+        trials = [dict(id=r['id'], state=r['state'], skill=target.name, scope='all', standalone=True,
+                       **{k:r[k] for k in ('when','change','source','check') if k in r})
+                  for r in rows if r['state']=='pending']
+        save(pending, incoming + trials)
         return row
     finally:
         lock.rmdir()

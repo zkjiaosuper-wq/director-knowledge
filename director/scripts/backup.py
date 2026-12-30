@@ -77,6 +77,7 @@ def inventory(root, skills, bridge):
             walk(folder, "var/" + part)
     for src in [root / ".director/extensions.json",
                 *(root / "skills").glob("*/learning.local.json"), *(root / "skills").glob("*/lessons.json"),
+                *(root / "skills").glob("*/trials.local.json"), *(root / "skills").glob("*/pending.json"),
                 *(root / "skills").glob("*/SKILL.md"), *(root / "skills").glob("*/references/production-*.md")]:
         if src.exists() or src.is_symlink():
             walk(real(src), src.relative_to(root).as_posix())
