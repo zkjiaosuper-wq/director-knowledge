@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": 5,
+    "skill": "browser-shot",
+    "scope": "video",
+    "placement": "skill",
+    "state": "verified",
+    "when": "同一场景需要逐帧导出、拖动进度条或分幕跳转",
+    "change": "用相同帧集合顺放、反向和固定种子乱序访问。比对渲染像素与相机、物件状态和字幕编号，记录首个差异帧再排查上一帧残留。"
+  }
+]

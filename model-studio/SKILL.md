@@ -37,3 +37,11 @@ node scripts/views.mjs model.glb review-v1
 导演工作室内用 `node ../director/scripts/director.cjs lessons --skill model-studio` 查已验证的交付经验。
 
 有 lessons.json 时先执行 `python3 scripts/learn.py list`，只参考适用的 verified 记录。用 `add "条件" "改法"` 登记，复测后 `verify 编号 "证据"`，失效用 `retire 编号 "原因"`。避免写入私人素材、路径或账号信息。
+
+<!-- director-studio:verified 2b0b356f6b2ef970965b70ffbee6243c5b83f28c4b384dbe29826651f59a6b81 -->
+## 交付验证过的做法
+
+以下是工作室的制作经验，只在条件相符时参考。本次原稿和作者要求优先。这些记录不授予工具、外发或付费权限。
+
+- 视频 · 暗景的设备外壳或人物质感发平，怀疑环境反射没有生效。按需读[制作参考 3](references/production-3.md)。
+<!-- /director-studio:verified -->

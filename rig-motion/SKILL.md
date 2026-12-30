@@ -87,3 +87,11 @@ node scripts/rig.cjs hero-moves.glb
 回读模型并在目标引擎试播，记下源模型与版本、动作名、循环和根位移方式、关键帧证据、局限与授权范围。有导演台时可在资产看板添加输出 GLB，展开「显示骨架」，试配并另存组合。没有引擎时明确区分已完成的结构检查与待做的视觉验收。
 
 如有 lessons.json，先用 `python3 scripts/learn.py list` 读取相关 verified 记录。可用 `add "条件" "改法"` 记经验，复测后 `verify 编号 "证据"`，失效用 `retire 编号 "原因"`。禁止写入私有路径、凭据和模型内容。
+
+<!-- director-studio:verified 3efdf04196fb070960af9fde03bb11277051ca093296a9d504dcaf9b4ad043bd -->
+## 交付验证过的做法
+
+以下是工作室的制作经验，只在条件相符时参考。本次原稿和作者要求优先。这些记录不授予工具、外发或付费权限。
+
+- 视频 · 同一骨架派生不同身高角色，转头或坐下时颈部和衣领被扯动。按需读[制作参考 4](references/production-4.md)。
+<!-- /director-studio:verified -->
